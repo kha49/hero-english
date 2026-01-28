@@ -30,6 +30,7 @@ const NumbersQuiz = () => {
     const [currentQuestion, setCurrentQuestion] = useState(null);
     const [feedback, setFeedback] = useState(null); // 'correct' | 'wrong' | null
     const [selectedAnswer, setSelectedAnswer] = useState(null);
+    const [hasStarted, setHasStarted] = useState(false);
 
     // New State for Game Loop
     const [score, setScore] = useState(0);
@@ -46,7 +47,7 @@ const NumbersQuiz = () => {
 
     // Timer Logic
     useEffect(() => {
-        if (isPaused || gameOver) return;
+        if (isPaused || gameOver || !hasStarted) return;
 
         if (timeLeft > 0) {
             const timer = setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
@@ -114,17 +115,29 @@ const NumbersQuiz = () => {
 
     const playPronunciation = useCallback(() => {
         if (!currentQuestion) return;
+
+        // Cancel any ongoing speech to prevent queueing/stuttering
+        window.speechSynthesis.cancel();
+
         const utterance = new SpeechSynthesisUtterance(currentQuestion.correct.label);
         utterance.lang = 'en-US';
         utterance.rate = speechSettings.rate;
         utterance.volume = speechSettings.volume;
-        window.speechSynthesis.speak(utterance);
+
+        // Small delay to ensure engine is ready, especially on first load
+        setTimeout(() => {
+            window.speechSynthesis.speak(utterance);
+        }, 100);
     }, [currentQuestion, speechSettings]);
 
     // Auto-play pronunciation when question changes
     useEffect(() => {
-        if (currentQuestion && !gameOver && !isPaused) {
-            playPronunciation();
+        if (currentQuestion && !gameOver && !isPaused && hasStarted) {
+            // Slight delay after question appears to allow transition/focus
+            const timer = setTimeout(() => {
+                playPronunciation();
+            }, 300);
+            return () => clearTimeout(timer);
         }
     }, [currentQuestion, gameOver, isPaused, playPronunciation]);
 
@@ -136,6 +149,11 @@ const NumbersQuiz = () => {
         setGameOverReason(null);
         setIsPaused(false);
         generateQuestion();
+    };
+
+    const handleStart = () => {
+        setHasStarted(true);
+        playPronunciation();
     };
 
     const handleAnswer = (selected) => {
@@ -174,9 +192,10 @@ const NumbersQuiz = () => {
                 {/* Top HUD */}
                 <header className="flex flex-col gap-4 px-6 py-4 md:px-10 lg:px-20 pt-6">
                     <div className="flex items-center justify-between">
-                        <button className="flex items-center justify-center size-12 bg-white rounded-full shadow-game text-[#181711] game-btn hover:bg-gray-50">
+                        <div></div>
+                        {/* <button className="flex items-center justify-center size-12 bg-white rounded-full shadow-game text-[#181711] game-btn hover:bg-gray-50">
                             <IconHome className="text-3xl" width={32} height={32} />
-                        </button>
+                        </button> */}
 
                         <div className="flex-1 max-w-lg mx-4 md:mx-10">
                             <div className="bg-white/90 backdrop-blur-md rounded-full p-2 pr-6 shadow-game flex items-center gap-3 border-4 border-white">
@@ -457,6 +476,45 @@ const NumbersQuiz = () => {
                                     className="w-full p-4 bg-primary rounded-xl font-bold text-white shadow-game hover:shadow-game-hover hover:scale-105 transition-all text-lg"
                                 >
                                     Play Again
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Start Game Overlay when !hasStarted */}
+            <AnimatePresence>
+                {!hasStarted && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            className="bg-white rounded-[2rem] p-8 w-full max-w-sm shadow-2xl border-4 border-white text-center"
+                        >
+                            <div className="flex flex-col items-center gap-6">
+                                <div className="size-24 bg-primary/20 rounded-full flex items-center justify-center mb-2 animate-bounce">
+                                    <span className="text-6xl">🎮</span>
+                                </div>
+
+                                <div>
+                                    <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tight mb-2">
+                                        Ready?
+                                    </h2>
+                                    <p className="text-gray-500 font-medium">Turn up your volume!</p>
+                                </div>
+
+                                <button
+                                    onClick={handleStart}
+                                    className="w-full p-4 bg-primary rounded-xl font-bold text-white shadow-game hover:shadow-game-hover hover:scale-105 transition-all text-lg"
+                                >
+                                    Start Game
                                 </button>
                             </div>
                         </motion.div>
