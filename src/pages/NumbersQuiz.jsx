@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import IconHome from '../assets/icons/IconHome';
 import IconBolt from '../assets/icons/IconBolt';
 import IconPause from '../assets/icons/IconPause';
 import IconVolumeUp from '../assets/icons/IconVolumeUp';
 import IconCheckCircle from '../assets/icons/IconCheckCircle';
 import IconCancel from '../assets/icons/IconCancel';
+import { useLanguage } from '../contexts/LanguageContext';
+import { getBestVoice } from '../utils/speechUtils';
 
 const THEMES = [
     { color: 'text-accent-blue', bg: 'hover:bg-accent-blue/10', border: 'hover:text-accent-blue' },
@@ -14,17 +15,18 @@ const THEMES = [
     { color: 'text-accent-purple', bg: 'hover:bg-accent-purple/10', border: 'hover:text-accent-purple' },
 ];
 
-const numberToWords = (num) => {
-    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-    if (num < 20) return ones[num];
-    const digit = num % 10;
-    return tens[Math.floor(num / 10)] + (digit ? '-' + ones[digit].toLowerCase() : '');
-};
+const LANGUAGES = [
+    { code: 'vi', label: 'Tiếng Việt', flag: '🇻🇳' },
+    { code: 'en', label: 'English', flag: '🇺🇸' },
+    { code: 'ru', label: 'Русский', flag: '🇷🇺' },
+    { code: 'zh', label: '中文', flag: '🇨🇳' },
+];
 
 const NumbersQuiz = () => {
-    const [speechSettings, setSpeechSettings] = useState({ rate: 0.3, volume: 1.0 });
+    const { t, language, setLanguage, getNumberWord, getSpeechLocale } = useLanguage();
+
+    const [speechSettings, setSpeechSettings] = useState({ rate: 0.3, volume: 1.0 }); // Adjusted default rate for kids
+    const [voicesLoaded, setVoicesLoaded] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
     const [energy, setEnergy] = useState(100);
     const [currentQuestion, setCurrentQuestion] = useState(null);
@@ -43,6 +45,17 @@ const NumbersQuiz = () => {
     useEffect(() => {
         const saved = localStorage.getItem('numbersQuizHighScore');
         if (saved) setHighScore(parseInt(saved, 10));
+    }, []);
+
+    // Watch for voices to be loaded
+    useEffect(() => {
+        const handleVoicesChanged = () => {
+            setVoicesLoaded(true);
+        };
+        window.speechSynthesis.onvoiceschanged = handleVoicesChanged;
+        if (window.speechSynthesis.getVoices().length > 0) {
+            setVoicesLoaded(true);
+        }
     }, []);
 
     // Timer Logic
@@ -95,7 +108,7 @@ const NumbersQuiz = () => {
             const theme = THEMES[value % THEMES.length];
             return {
                 value,
-                label: numberToWords(value),
+                label: getNumberWord(value),
                 ...theme
             };
         });
@@ -107,11 +120,18 @@ const NumbersQuiz = () => {
             options
         });
         setFeedback(null);
-    }, []);
+    }, [getNumberWord]);
 
     useEffect(() => {
         generateQuestion();
     }, [generateQuestion]);
+
+    // Regenerate question when language changes to update text
+    useEffect(() => {
+        if (currentQuestion) {
+            generateQuestion();
+        }
+    }, [language]);
 
     const playPronunciation = useCallback(() => {
         if (!currentQuestion) return;
@@ -120,15 +140,22 @@ const NumbersQuiz = () => {
         window.speechSynthesis.cancel();
 
         const utterance = new SpeechSynthesisUtterance(currentQuestion.correct.label);
-        utterance.lang = 'en-US';
+        const locale = getSpeechLocale();
+        utterance.lang = locale;
         utterance.rate = speechSettings.rate;
         utterance.volume = speechSettings.volume;
+
+        // Select the best voice
+        const bestVoice = getBestVoice(locale);
+        if (bestVoice) {
+            utterance.voice = bestVoice;
+        }
 
         // Small delay to ensure engine is ready, especially on first load
         setTimeout(() => {
             window.speechSynthesis.speak(utterance);
         }, 100);
-    }, [currentQuestion, speechSettings]);
+    }, [currentQuestion, speechSettings, getSpeechLocale, voicesLoaded]);
 
     // Auto-play pronunciation when question changes
     useEffect(() => {
@@ -139,7 +166,7 @@ const NumbersQuiz = () => {
             }, 300);
             return () => clearTimeout(timer);
         }
-    }, [currentQuestion, gameOver, isPaused, playPronunciation]);
+    }, [currentQuestion, gameOver, isPaused, playPronunciation, hasStarted]);
 
     const handleRestart = () => {
         setScore(0);
@@ -193,9 +220,6 @@ const NumbersQuiz = () => {
                 <header className="flex flex-col gap-4 px-6 py-4 md:px-10 lg:px-20 pt-6">
                     <div className="flex items-center justify-between">
                         <div></div>
-                        {/* <button className="flex items-center justify-center size-12 bg-white rounded-full shadow-game text-[#181711] game-btn hover:bg-gray-50">
-                            <IconHome className="text-3xl" width={32} height={32} />
-                        </button> */}
 
                         <div className="flex-1 max-w-lg mx-4 md:mx-10">
                             <div className="bg-white/90 backdrop-blur-md rounded-full p-2 pr-6 shadow-game flex items-center gap-3 border-4 border-white">
@@ -204,7 +228,7 @@ const NumbersQuiz = () => {
                                 </div>
                                 <div className="flex flex-col flex-1 gap-1">
                                     <div className="flex justify-between items-center px-1">
-                                        <span className="text-sm font-bold uppercase tracking-wider text-gray-600">Energy</span>
+                                        <span className="text-sm font-bold uppercase tracking-wider text-gray-600">{t('energy')}</span>
                                         <span className="text-sm font-bold text-primary-dark">{energy}%</span>
                                     </div>
                                     <div className="h-4 w-full bg-gray-200 rounded-full overflow-hidden">
@@ -230,19 +254,19 @@ const NumbersQuiz = () => {
                     {/* Timer and Score Stats */}
                     <div className="flex justify-between items-center max-w-3xl mx-auto w-full px-2">
                         <div className="bg-white/80 backdrop-blur rounded-2xl px-6 py-2 shadow-sm border-2 border-white flex flex-col items-center">
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Score</span>
+                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('score')}</span>
                             <span className="text-2xl font-black text-accent-blue">{score}</span>
                         </div>
 
                         <div className={`bg-white/80 backdrop-blur rounded-full px-6 py-2 shadow-sm border-4 ${timeLeft <= 10 ? 'border-accent-red animate-pulse' : 'border-white'} flex items-center gap-2`}>
-                            <span className="text-lg font-bold text-gray-500">Time:</span>
+                            <span className="text-lg font-bold text-gray-500">{t('time')}:</span>
                             <span className={`text-2xl font-black font-mono w-16 text-center ${timeLeft <= 10 ? 'text-accent-red' : 'text-gray-800'}`}>
                                 {timeLeft}s
                             </span>
                         </div>
 
                         <div className="bg-white/80 backdrop-blur rounded-2xl px-6 py-2 shadow-sm border-2 border-white flex flex-col items-center">
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Best</span>
+                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('best')}</span>
                             <span className="text-2xl font-black text-accent-purple">{highScore}</span>
                         </div>
                     </div>
@@ -258,7 +282,7 @@ const NumbersQuiz = () => {
                             className="mb-4 bg-white p-4 rounded-2xl rounded-bl-none shadow-game max-w-[200px] text-center transform -rotate-2"
                         >
                             <p className="font-bold text-lg">
-                                {feedback === 'correct' ? 'Amazing!' : feedback === 'wrong' ? 'Try again!' : 'You can do it!'}
+                                {feedback === 'correct' ? t('correct') : feedback === 'wrong' ? t('wrong') : t('encouragement')}
                             </p>
                         </motion.div>
                         <div
@@ -279,7 +303,7 @@ const NumbersQuiz = () => {
                                     className="relative z-10 flex flex-col items-center justify-center size-40 md:size-48 bg-primary rounded-full shadow-game border-8 border-white text-white game-btn hover:scale-105 hover:shadow-game-hover transition-transform cursor-pointer"
                                 >
                                     <IconVolumeUp className="text-[80px] md:text-[100px]" width={100} height={100} />
-                                    <span className="text-sm md:text-base font-bold text-primary-dark bg-white/90 px-3 py-1 rounded-full absolute -bottom-4 shadow-sm uppercase tracking-wide">Listen</span>
+                                    <span className="text-sm md:text-base font-bold text-primary-dark bg-white/90 px-3 py-1 rounded-full absolute -bottom-4 shadow-sm uppercase tracking-wide">{t('listen')}</span>
                                 </button>
                             </div>
 
@@ -292,7 +316,7 @@ const NumbersQuiz = () => {
                                     className="text-2xl md:text-3xl font-black text-white drop-shadow-lg text-center mt-4 tracking-tight"
                                     style={{ textShadow: "2px 2px 0px rgba(0,0,0,0.2)" }}
                                 >
-                                    Which number is "{currentQuestion?.correct?.label}"?
+                                    {t('questionPrefix')} "{currentQuestion?.correct?.label}"?
                                 </motion.h2>
                             </AnimatePresence>
                         </div>
@@ -365,16 +389,36 @@ const NumbersQuiz = () => {
                             initial={{ scale: 0.9, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 0.9, y: 20 }}
-                            className="bg-white rounded-[2rem] p-8 w-full max-w-md shadow-2xl border-4 border-white"
+                            className="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl border-4 border-white overflow-hidden flex flex-col max-h-[90vh]"
                         >
-                            <div className="flex flex-col items-center gap-6">
-                                <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tight">Game Paused</h2>
+                            <div className="flex flex-col items-center gap-6 overflow-y-auto overflow-x-hidden hide-scrollbar w-full">
+                                <h2 className="text-4xl font-black text-[#181711] uppercase tracking-tight">{t('paused')}</h2>
 
-                                <div className="w-full space-y-6 bg-gray-50 p-6 rounded-2xl border-2 border-gray-100">
+                                <div className="w-full space-y-6 bg-[#f8f8f5] p-6 rounded-3xl border-2 border-gray-100/50">
+                                    {/* Language Selector */}
+                                    <div className="space-y-3">
+                                        <div className="text-sm font-bold text-gray-500 uppercase tracking-wide text-center">Language</div>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {LANGUAGES.map((lang) => (
+                                                <button
+                                                    key={lang.code}
+                                                    onClick={() => setLanguage(lang.code)}
+                                                    className={`p-3 rounded-2xl border-2 font-bold text-sm transition-all flex items-center justify-center gap-3 whitespace-nowrap ${language === lang.code
+                                                        ? 'bg-white border-primary text-primary shadow-sm scale-105'
+                                                        : 'bg-transparent border-transparent text-gray-400 hover:bg-gray-100'
+                                                        }`}
+                                                >
+                                                    <span className="text-xl">{lang.flag}</span>
+                                                    <span>{lang.label}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
                                     {/* Speed Control */}
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center text-sm font-bold text-gray-500 uppercase tracking-wide">
-                                            <span>Speed</span>
+                                            <span>{t('speed')}</span>
                                             <span>{speechSettings.rate}x</span>
                                         </div>
                                         <input
@@ -387,15 +431,15 @@ const NumbersQuiz = () => {
                                             className="w-full h-4 bg-gray-200 rounded-full appearance-none cursor-pointer accent-primary"
                                         />
                                         <div className="flex justify-between text-xs font-bold text-gray-400">
-                                            <span>Slow</span>
-                                            <span>Fast</span>
+                                            <span>{t('slow')}</span>
+                                            <span>{t('fast')}</span>
                                         </div>
                                     </div>
 
                                     {/* Volume Control */}
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center text-sm font-bold text-gray-500 uppercase tracking-wide">
-                                            <span>Volume</span>
+                                            <span>{t('volume')}</span>
                                             <span>{Math.round(speechSettings.volume * 100)}%</span>
                                         </div>
                                         <input
@@ -408,8 +452,8 @@ const NumbersQuiz = () => {
                                             className="w-full h-4 bg-gray-200 rounded-full appearance-none cursor-pointer accent-primary"
                                         />
                                         <div className="flex justify-between text-xs font-bold text-gray-400">
-                                            <span>Silent</span>
-                                            <span>Loud</span>
+                                            <span>{t('silent')}</span>
+                                            <span>{t('loud')}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -419,13 +463,13 @@ const NumbersQuiz = () => {
                                         onClick={handleRestart}
                                         className="flex items-center justify-center gap-2 p-4 bg-gray-100 rounded-xl font-bold text-gray-600 hover:bg-gray-200 transition-colors"
                                     >
-                                        Restart
+                                        {t('restart')}
                                     </button>
                                     <button
                                         onClick={() => setIsPaused(false)}
                                         className="flex items-center justify-center gap-2 p-4 bg-primary rounded-xl font-bold text-white shadow-game hover:shadow-game-hover hover:scale-105 transition-all"
                                     >
-                                        Resume
+                                        {t('resume')}
                                     </button>
                                 </div>
                             </div>
@@ -455,18 +499,18 @@ const NumbersQuiz = () => {
 
                                 <div>
                                     <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tight mb-2">
-                                        {gameOverReason === 'time' ? "Time's Up!" : "Out of Energy!"}
+                                        {gameOverReason === 'time' ? t('timesUp') : t('outOfEnergy')}
                                     </h2>
-                                    <p className="text-gray-500 font-medium">Great job practicing!</p>
+                                    <p className="text-gray-500 font-medium">{t('greatJob')}</p>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-4 w-full bg-gray-50 p-4 rounded-2xl">
                                     <div className="flex flex-col">
-                                        <span className="text-xs font-bold text-gray-400 uppercase">Score</span>
+                                        <span className="text-xs font-bold text-gray-400 uppercase">{t('score')}</span>
                                         <span className="text-3xl font-black text-accent-blue">{score}</span>
                                     </div>
                                     <div className="flex flex-col border-l-2 border-gray-200">
-                                        <span className="text-xs font-bold text-gray-400 uppercase">Best</span>
+                                        <span className="text-xs font-bold text-gray-400 uppercase">{t('best')}</span>
                                         <span className="text-3xl font-black text-accent-purple">{highScore}</span>
                                     </div>
                                 </div>
@@ -475,7 +519,7 @@ const NumbersQuiz = () => {
                                     onClick={handleRestart}
                                     className="w-full p-4 bg-primary rounded-xl font-bold text-white shadow-game hover:shadow-game-hover hover:scale-105 transition-all text-lg"
                                 >
-                                    Play Again
+                                    {t('playAgain')}
                                 </button>
                             </div>
                         </motion.div>
@@ -505,16 +549,16 @@ const NumbersQuiz = () => {
 
                                 <div>
                                     <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tight mb-2">
-                                        Ready?
+                                        {t('ready')}
                                     </h2>
-                                    <p className="text-gray-500 font-medium">Turn up your volume!</p>
+                                    <p className="text-gray-500 font-medium">{t('turnVolume')}</p>
                                 </div>
 
                                 <button
                                     onClick={handleStart}
                                     className="w-full p-4 bg-primary rounded-xl font-bold text-white shadow-game hover:shadow-game-hover hover:scale-105 transition-all text-lg"
                                 >
-                                    Start Game
+                                    {t('startGame')}
                                 </button>
                             </div>
                         </motion.div>
