@@ -204,7 +204,7 @@ const NumbersQuiz = () => {
     };
 
     return (
-        <div className="relative w-full h-screen flex flex-col overflow-hidden">
+        <div className="relative w-full h-screen flex flex-col overflow-auto">
             {/* Background Layer */}
             <div className="absolute inset-0 z-0">
                 <div
