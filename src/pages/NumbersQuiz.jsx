@@ -5,8 +5,9 @@ import IconPause from '../assets/icons/IconPause';
 import IconVolumeUp from '../assets/icons/IconVolumeUp';
 import IconCheckCircle from '../assets/icons/IconCheckCircle';
 import IconCancel from '../assets/icons/IconCancel';
-import { useLanguage } from '../contexts/LanguageContext';
-import { getBestVoice } from '../utils/speechUtils';
+import IconHome from '../assets/icons/IconHome';
+import mascotImage from '../assets/images/Con vật/con mèo.jpg';
+import { useLanguage } from '../hooks/useLanguage';
 
 const THEMES = [
     { color: 'text-accent-blue', bg: 'hover:bg-accent-blue/10', border: 'hover:text-accent-blue' },
@@ -23,10 +24,9 @@ const LANGUAGES = [
 ];
 
 const NumbersQuiz = () => {
-    const { t, language, setLanguage, getNumberWord, getSpeechLocale } = useLanguage();
+    const { t, language, setLanguage, getNumberWord, speak, stopSpeaking } = useLanguage();
 
-    const [speechSettings, setSpeechSettings] = useState({ rate: 0.3, volume: 1.0 }); // Adjusted default rate for kids
-    const [voicesLoaded, setVoicesLoaded] = useState(false);
+    const [speechSettings, setSpeechSettings] = useState({ rate: 0.3, volume: 1.0 });
     const [isPaused, setIsPaused] = useState(false);
     const [energy, setEnergy] = useState(100);
     const [currentQuestion, setCurrentQuestion] = useState(null);
@@ -36,27 +36,15 @@ const NumbersQuiz = () => {
 
     // New State for Game Loop
     const [score, setScore] = useState(0);
-    const [highScore, setHighScore] = useState(0);
+    const [highScore, setHighScore] = useState(() => {
+        const saved = localStorage.getItem('numbersQuizHighScore');
+        return saved ? parseInt(saved, 10) : 0;
+    });
     const [timeLeft, setTimeLeft] = useState(60);
     const [gameOver, setGameOver] = useState(false);
     const [gameOverReason, setGameOverReason] = useState(null); // 'time' | 'energy'
 
-    // Load High Score
-    useEffect(() => {
-        const saved = localStorage.getItem('numbersQuizHighScore');
-        if (saved) setHighScore(parseInt(saved, 10));
-    }, []);
 
-    // Watch for voices to be loaded
-    useEffect(() => {
-        const handleVoicesChanged = () => {
-            setVoicesLoaded(true);
-        };
-        window.speechSynthesis.onvoiceschanged = handleVoicesChanged;
-        if (window.speechSynthesis.getVoices().length > 0) {
-            setVoicesLoaded(true);
-        }
-    }, []);
 
     // Timer Logic
     useEffect(() => {
@@ -65,7 +53,13 @@ const NumbersQuiz = () => {
         if (timeLeft > 0) {
             const timer = setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
             return () => clearTimeout(timer);
-        } else {
+        }
+    }, [timeLeft, isPaused, gameOver, hasStarted]);
+
+    // Game Over on Time Up
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => {
+        if (timeLeft === 0 && hasStarted && !gameOver && !isPaused) {
             setGameOver(true);
             setGameOverReason('time');
             if (score > highScore) {
@@ -73,9 +67,10 @@ const NumbersQuiz = () => {
                 localStorage.setItem('numbersQuizHighScore', score.toString());
             }
         }
-    }, [timeLeft, isPaused, gameOver, score, highScore]);
+    }, [timeLeft, hasStarted, gameOver, isPaused, score, highScore]);
 
     // Energy Game Over Logic
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => {
         if (energy <= 0 && !gameOver) {
             setGameOver(true);
@@ -122,11 +117,13 @@ const NumbersQuiz = () => {
         setFeedback(null);
     }, [getNumberWord]);
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => {
         generateQuestion();
     }, [generateQuestion]);
 
     // Regenerate question when language changes to update text
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
     useEffect(() => {
         if (currentQuestion) {
             generateQuestion();
@@ -136,26 +133,13 @@ const NumbersQuiz = () => {
     const playPronunciation = useCallback(() => {
         if (!currentQuestion) return;
 
-        // Cancel any ongoing speech to prevent queueing/stuttering
-        window.speechSynthesis.cancel();
+        stopSpeaking();
 
-        const utterance = new SpeechSynthesisUtterance(currentQuestion.correct.label);
-        const locale = getSpeechLocale();
-        utterance.lang = locale;
-        utterance.rate = speechSettings.rate;
-        utterance.volume = speechSettings.volume;
-
-        // Select the best voice
-        const bestVoice = getBestVoice(locale);
-        if (bestVoice) {
-            utterance.voice = bestVoice;
-        }
-
-        // Small delay to ensure engine is ready, especially on first load
-        setTimeout(() => {
-            window.speechSynthesis.speak(utterance);
-        }, 100);
-    }, [currentQuestion, speechSettings, getSpeechLocale, voicesLoaded]);
+        speak(currentQuestion.correct.label, {
+            rate: speechSettings.rate,
+            volume: speechSettings.volume
+        });
+    }, [currentQuestion, speechSettings, speak, stopSpeaking]);
 
     // Auto-play pronunciation when question changes
     useEffect(() => {
@@ -204,18 +188,12 @@ const NumbersQuiz = () => {
     };
 
     return (
-        <div className="relative w-full h-screen flex flex-col overflow-auto">
-            {/* Background Layer */}
-            <div className="absolute inset-0 z-0">
-                <div
-                    className="w-full h-full bg-cover bg-center bg-no-repeat"
-                    style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuAY_xELywFgGC-JfodL1-b0tSt9eh-2AfJN09o3yDKsIazNZFe07zHdyJhl0W78Xg8NOBwUvtJ7sx3suUleERMTQxi1aYF75XyzYXeOD1g_QiR_f9iO2dCfOL_aTAvb-tjoSohQeuUNBbkbeEQM35Xe7FEOvvemkD5vKsA6qs1JWr1m5r2HU9evv_4vQ0T1_GPzBUGilej-OJ_K5m_JPkCAuaZVK05CaCfjLH5qGYzIbLYhGY6zM0UioMh_uhSOKGZBnbWujVo5Nuc')" }}
-                />
-                <div className="absolute inset-0 bg-white/30 backdrop-blur-[2px]"></div>
-            </div>
+        <div className="relative w-full min-h-screen flex flex-col bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500 overflow-y-auto">
+            {/* Overlay */}
+            <div className="absolute inset-0 bg-white/30 backdrop-blur-[2px] pointer-events-none"></div>
 
             {/* Foreground UI Layer */}
-            <div className={`relative z-10 flex flex-col h-full transition-all duration-300 ${isPaused ? 'blur-sm scale-95' : ''}`}>
+            <div className={`relative z-10 flex flex-col min-h-full transition-all duration-300 ${isPaused ? 'blur-sm scale-95' : ''}`}>
                 {/* Top HUD */}
                 <header className="flex flex-col gap-4 px-6 py-4 md:px-10 lg:px-20 pt-6">
                     <div className="flex items-center justify-between">
@@ -243,12 +221,21 @@ const NumbersQuiz = () => {
                             </div>
                         </div>
 
-                        <button
-                            onClick={() => setIsPaused(true)}
-                            className="flex items-center justify-center size-12 bg-white rounded-full shadow-game text-[#181711] game-btn hover:bg-gray-50"
-                        >
-                            <IconPause className="text-3xl" width={32} height={32} />
-                        </button>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => window.location.href = '/'}
+                                className="flex items-center justify-center size-12 bg-white rounded-full shadow-game text-[#181711] game-btn hover:bg-gray-50"
+                                title="Home"
+                            >
+                                <IconHome className="text-3xl" width={32} height={32} />
+                            </button>
+                            <button
+                                onClick={() => setIsPaused(true)}
+                                className="flex items-center justify-center size-12 bg-white rounded-full shadow-game text-[#181711] game-btn hover:bg-gray-50"
+                            >
+                                <IconPause className="text-3xl" width={32} height={32} />
+                            </button>
+                        </div>
                     </div>
 
                     {/* Timer and Score Stats */}
@@ -273,7 +260,7 @@ const NumbersQuiz = () => {
                 </header>
 
                 {/* Main Interactive Area */}
-                <main className="flex-1 flex items-end justify-center pb-8 md:pb-16 px-4 md:px-10 lg:px-20 gap-8">
+                <main className="flex-1 flex flex-col lg:flex-row items-center lg:items-center justify-start lg:justify-center pb-8 md:pb-16 px-4 md:px-10 lg:px-20 gap-8 overflow-y-auto">
                     {/* Character */}
                     <div className="hidden lg:flex flex-col items-center justify-end w-1/3 h-full animate-bounce-slow">
                         <motion.div
@@ -287,7 +274,7 @@ const NumbersQuiz = () => {
                         </motion.div>
                         <div
                             className="w-full h-[60vh] bg-contain bg-bottom bg-no-repeat drop-shadow-2xl"
-                            style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuADyV41nMLHnFNtswbiMFnN0q33jOUmxeLb_sWnz6rjNBId6z0n3w73QrX2MWD-9H7bdh-xAWzAEvr6VXyY452cBGLIf4EtMVCMKTPhreruktIuX2OHpUaib0YoWJha4R2BgCBxNhWCMLaJjqzhTf3a3o1VnjtmQZx8AxuS8oc4UArbuFlXkjVirgs7fligmU2rjni3aKHjL_NFdaBevhA5LgAbjDUa60vNdU3_8ciZ-BO5x0jxIV_3Xbe55JeXKzHPq2fbUw4Xae4')" }}
+                            style={{ backgroundImage: `url(${mascotImage})` }}
                         />
                     </div>
 
@@ -383,7 +370,7 @@ const NumbersQuiz = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-6"
+                        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-6"
                     >
                         <motion.div
                             initial={{ scale: 0.9, y: 20 }}
@@ -485,7 +472,7 @@ const NumbersQuiz = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
+                        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
                     >
                         <motion.div
                             initial={{ scale: 0.9, y: 20 }}
@@ -534,7 +521,7 @@ const NumbersQuiz = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
+                        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
                     >
                         <motion.div
                             initial={{ scale: 0.9, y: 20 }}

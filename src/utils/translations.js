@@ -25,6 +25,8 @@ export const TRANSLATIONS = {
         silent: "Silent",
         loud: "Loud",
         questionPrefix: "Which number is",
+        whatAnimal: "What animal is this?",
+        whatObject: "What object is this?",
     },
     vi: {
         energy: 'Năng lượng',
@@ -52,6 +54,8 @@ export const TRANSLATIONS = {
         silent: "Tắt",
         loud: "To",
         questionPrefix: "Số nào là",
+        whatAnimal: "Con vật nào đây?",
+        whatObject: "Đồ vật nào đây?",
     },
     ru: {
         energy: 'Энергия',
@@ -79,6 +83,8 @@ export const TRANSLATIONS = {
         silent: "Выкл.",
         loud: "Громко",
         questionPrefix: "Какое число",
+        whatAnimal: "Какое животное это?",
+        whatObject: "Какой предмет это?",
     },
     zh: {
         energy: '能量',
@@ -106,5 +112,7 @@ export const TRANSLATIONS = {
         silent: "静音",
         loud: "大声",
         questionPrefix: "哪个数字是",
+        whatAnimal: "这是什么动物？",
+        whatObject: "这是什么物品？",
     }
 };
