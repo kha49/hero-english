@@ -1,9 +1,51 @@
 // Animal and Object Quiz Utilities
 // Provides data and utilities for Animals and Objects quizzes
 
+// Import all animal images
+import monkeyImg from '../assets/images/Con vật/con khỉ.jpg';
+import goatImg from '../assets/images/Con vật/con dê.jpg';
+import catImg from '../assets/images/Con vật/con mèo.jpg';
+import buffaloImg from '../assets/images/Con vật/con trâu.jpg';
+import horseImg from '../assets/images/Con vật/con ngựa.png';
+import fishImg from '../assets/images/Con vật/con cá.png';
+import dragonImg from '../assets/images/Con vật/con rồng.png';
+import tigerImg from '../assets/images/Con vật/con hổ.png';
+import dinosaurImg from '../assets/images/Con vật/con khủng long.png';
+import dragonflyImg from '../assets/images/Con vật/con chuồn chuồn.jpg';
+import snakeImg from '../assets/images/Con vật/con rắn.png';
+import antImg from '../assets/images/Con vật/con kiến.jpg';
+import elephantImg from '../assets/images/Con vật/con voi.jpg';
+import duckImg from '../assets/images/Con vật/con vịt.jpg';
+import dogImg from '../assets/images/Con vật/con chó.jpg';
+import pigImg from '../assets/images/Con vật/con lợn.jpg';
+import chickenImg from '../assets/images/Con vật/con gà.jpg';
+
+// Import all object images
+import magnifyingGlassImg from '../assets/images/Đồ vật/kính lúp.webp';
+import rulerImg from '../assets/images/Đồ vật/thước kẻ.jpg';
+import pencilImg from '../assets/images/Đồ vật/bút chì.png';
+import bookImg from '../assets/images/Đồ vật/quyển sách.png';
+import excavatorImg from '../assets/images/Đồ vật/máy xúc.jpg';
+import bicycleImg from '../assets/images/Đồ vật/xe đạp.jpg';
+import carImg from '../assets/images/Đồ vật/ô tô.png';
+import motorcycleImg from '../assets/images/Đồ vật/xe máy.jpg';
+import headphonesImg from '../assets/images/Đồ vật/Tai nghe.jpg';
+import gasStoveImg from '../assets/images/Đồ vật/bếp ga.png';
+import bedImg from '../assets/images/Đồ vật/Cái giường.jpg';
+import lightBulbImg from '../assets/images/Đồ vật/bóng đèn.jpg';
+import riceCookerImg from '../assets/images/Đồ vật/nồi cơm điện.webp';
+import washingMachineImg from '../assets/images/Đồ vật/máy giặt.webp';
+import phoneImg from '../assets/images/Đồ vật/điện thoại.jpg';
+import computerImg from '../assets/images/Đồ vật/máy vi tính.jpg';
+import airConditionerImg from '../assets/images/Đồ vật/Điều hoà.jpg';
+import televisionImg from '../assets/images/Đồ vật/Ti vi.jpg';
+import refrigeratorImg from '../assets/images/Đồ vật/Tủ lạnh.jpg';
+import tableImg from '../assets/images/Đồ vật/Cái bàn.png';
+import chairImg from '../assets/images/Đồ vật/Cái ghế.png';
+
 export const ANIMALS = [
   {
-    image: '/src/assets/images/Con vật/con khỉ.jpg',
+    image: monkeyImg,
     names: {
       en: 'monkey',
       vi: 'khỉ',
@@ -12,7 +54,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con dê.jpg',
+    image: goatImg,
     names: {
       en: 'goat',
       vi: 'dê',
@@ -21,7 +63,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con mèo.jpg',
+    image: catImg,
     names: {
       en: 'cat',
       vi: 'mèo',
@@ -30,7 +72,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con trâu.jpg',
+    image: buffaloImg,
     names: {
       en: 'buffalo',
       vi: 'trâu',
@@ -39,7 +81,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con ngựa.png',
+    image: horseImg,
     names: {
       en: 'horse',
       vi: 'ngựa',
@@ -48,7 +90,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con cá.png',
+    image: fishImg,
     names: {
       en: 'fish',
       vi: 'cá',
@@ -57,7 +99,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con rồng.png',
+    image: dragonImg,
     names: {
       en: 'dragon',
       vi: 'rồng',
@@ -66,7 +108,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con hổ.png',
+    image: tigerImg,
     names: {
       en: 'tiger',
       vi: 'hổ',
@@ -75,7 +117,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con khủng long.png',
+    image: dinosaurImg,
     names: {
       en: 'dinosaur',
       vi: 'khủng long',
@@ -84,7 +126,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con chuồn chuồn.jpg',
+    image: dragonflyImg,
     names: {
       en: 'dragonfly',
       vi: 'chuồn chuồn',
@@ -93,7 +135,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con rắn.png',
+    image: snakeImg,
     names: {
       en: 'snake',
       vi: 'rắn',
@@ -102,7 +144,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con kiến.jpg',
+    image: antImg,
     names: {
       en: 'ant',
       vi: 'kiến',
@@ -111,7 +153,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con voi.jpg',
+    image: elephantImg,
     names: {
       en: 'elephant',
       vi: 'voi',
@@ -120,7 +162,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con vịt.jpg',
+    image: duckImg,
     names: {
       en: 'duck',
       vi: 'vịt',
@@ -129,7 +171,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con chó.jpg',
+    image: dogImg,
     names: {
       en: 'dog',
       vi: 'chó',
@@ -138,7 +180,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con lợn.jpg',
+    image: pigImg,
     names: {
       en: 'pig',
       vi: 'lợn',
@@ -147,7 +189,7 @@ export const ANIMALS = [
     }
   },
   {
-    image: '/src/assets/images/Con vật/con gà.jpg',
+    image: chickenImg,
     names: {
       en: 'chicken',
       vi: 'gà',
@@ -159,7 +201,7 @@ export const ANIMALS = [
 
 export const OBJECTS = [
   {
-    image: '/src/assets/images/Đồ vật/kính lúp.webp',
+    image: magnifyingGlassImg,
     names: {
       en: 'magnifying glass',
       vi: 'kính lúp',
@@ -168,7 +210,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/thước kẻ.jpg',
+    image: rulerImg,
     names: {
       en: 'ruler',
       vi: 'thước kẻ',
@@ -177,7 +219,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/bút chì.png',
+    image: pencilImg,
     names: {
       en: 'pencil',
       vi: 'bút chì',
@@ -186,7 +228,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/quyển sách.png',
+    image: bookImg,
     names: {
       en: 'book',
       vi: 'quyển sách',
@@ -195,7 +237,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/máy xúc.jpg',
+    image: excavatorImg,
     names: {
       en: 'excavator',
       vi: 'máy xúc',
@@ -204,7 +246,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/xe đạp.jpg',
+    image: bicycleImg,
     names: {
       en: 'bicycle',
       vi: 'xe đạp',
@@ -213,7 +255,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/ô tô.png',
+    image: carImg,
     names: {
       en: 'car',
       vi: 'ô tô',
@@ -222,7 +264,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/xe máy.jpg',
+    image: motorcycleImg,
     names: {
       en: 'motorcycle',
       vi: 'xe máy',
@@ -231,7 +273,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Tai nghe.jpg',
+    image: headphonesImg,
     names: {
       en: 'headphones',
       vi: 'tai nghe',
@@ -240,7 +282,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/bếp ga.png',
+    image: gasStoveImg,
     names: {
       en: 'gas stove',
       vi: 'bếp ga',
@@ -249,7 +291,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Cái giường.jpg',
+    image: bedImg,
     names: {
       en: 'bed',
       vi: 'cái giường',
@@ -258,7 +300,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/bóng đèn.jpg',
+    image: lightBulbImg,
     names: {
       en: 'light bulb',
       vi: 'bóng đèn',
@@ -267,7 +309,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/nồi cơm điện.webp',
+    image: riceCookerImg,
     names: {
       en: 'rice cooker',
       vi: 'nồi cơm điện',
@@ -276,7 +318,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/máy giặt.webp',
+    image: washingMachineImg,
     names: {
       en: 'washing machine',
       vi: 'máy giặt',
@@ -285,7 +327,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/điện thoại.jpg',
+    image: phoneImg,
     names: {
       en: 'phone',
       vi: 'điện thoại',
@@ -294,7 +336,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/máy vi tính.jpg',
+    image: computerImg,
     names: {
       en: 'computer',
       vi: 'máy vi tính',
@@ -303,7 +345,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Điều hoà.jpg',
+    image: airConditionerImg,
     names: {
       en: 'air conditioner',
       vi: 'điều hòa',
@@ -312,7 +354,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Ti vi.jpg',
+    image: televisionImg,
     names: {
       en: 'television',
       vi: 'ti vi',
@@ -321,7 +363,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Tủ lạnh.jpg',
+    image: refrigeratorImg,
     names: {
       en: 'refrigerator',
       vi: 'tủ lạnh',
@@ -330,7 +372,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Cái bàn.png',
+    image: tableImg,
     names: {
       en: 'table',
       vi: 'cái bàn',
@@ -339,7 +381,7 @@ export const OBJECTS = [
     }
   },
   {
-    image: '/src/assets/images/Đồ vật/Cái ghế.png',
+    image: chairImg,
     names: {
       en: 'chair',
       vi: 'cái ghế',
